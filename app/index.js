@@ -7,6 +7,7 @@ const {
   nativeImage,
   session,
   webContents,
+  BrowserWindow,
 } = require("electron");
 const path = require("node:path");
 const crypto = require("node:crypto");
@@ -23,6 +24,7 @@ const { installWebviewGuard } = require("./security/webviewGuard");
 const { installPermissionHandlers } = require("./security/permissions");
 const { sanitize: sanitizePii } = require("./utils/logSanitizer");
 const { isPreLoginAuthNoise, parseChunkLoadFailure, formatChunkLoadWarning } = require("./utils/rendererErrors");
+const { createRenderProcessGoneHandler } = require("./utils/crashRecovery");
 const { register: registerGlobalShortcuts, sendKeyboardEventToWindow } = require("./globalShortcuts");
 const CommandLineManager = require("./startup/commandLine");
 const NotificationService = require("./notifications/service");
@@ -185,6 +187,19 @@ const profilesManager = new ProfilesManager(appConfig.settingsStore);
 // multi-account flag is on; the manager is wired to the main window
 // after `mainAppWindow.onAppReady` resolves.
 let profileViewManager = null;
+
+// A gone Teams renderer is unrecoverable in place. Genuine crashes relaunch a
+// fresh instance (capped against crash loops); deliberate terminations quit.
+// Auxiliary windows (toasts, prompts, pickers) only close themselves. See
+// app/utils/crashRecovery.js.
+const onRenderProcessGone = createRenderProcessGoneHandler({
+  app,
+  BrowserWindow,
+  getMainWindow: () => mainAppWindow.getWindow(),
+  getProfileViewManager: () => profileViewManager,
+  settingsStore: appConfig.settingsStore,
+});
+
 let dbusControlService = null;
 
 // ADR-020 Phase 2 unread aggregation; null with the flag off, where the
@@ -450,13 +465,6 @@ function sanitizeRendererLogField(value, fallback = null) {
  */
 function toFiniteNumber(value, fallback = 0) {
   return typeof value === "number" && Number.isFinite(value) ? value : fallback;
-}
-
-// A gone renderer (the Teams PWA) is usually unrecoverable — continuing
-// leaves a blank or unresponsive window, so quit for a clean restart.
-function onRenderProcessGone(event, webContents, details) {
-  console.error(`render-process-gone ${JSON.stringify(details)}`);
-  app.quit();
 }
 
 function onAppTerminated() {

@@ -78,7 +78,7 @@ Supporting infrastructure, utilities, and cross-cutting concerns.
 |--------|------|---------|---------------|
 | **Shared** | `app/_shared/` | Cross-module shared utilities and constants | — |
 | **Audio** | `app/audio/` | Sound playback via system audio commands (`paplay`, `aplay`, `afplay`) | — |
-| **Utils** | `app/utils/` | Shared utilities (window positioning, log sanitization) | — |
+| **Utils** | `app/utils/` | Shared utilities (window positioning, log sanitization, renderer crash recovery) | — |
 | **Helpers** | `app/helpers/` | Shared utility functions and common logic | [README](https://github.com/IsmaelMartinez/teams-for-linux/blob/main/app/helpers/README.md) |
 | **Cache Manager** | `app/cacheManager/` | Application cache handling | [README](https://github.com/IsmaelMartinez/teams-for-linux/blob/main/app/cacheManager/README.md) |
 | **Config** | `app/config/` | Configuration file loading and parsing | [README](https://github.com/IsmaelMartinez/teams-for-linux/blob/main/app/config/README.md) |
